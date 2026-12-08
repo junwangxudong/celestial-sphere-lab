@@ -2017,8 +2017,11 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
     return mobileMedia.matches;
   }
 
+  let sheetOpenedAt = 0;
+
   function openSheet() {
     if (!isMobileLayout()) return;
+    sheetOpenedAt = performance.now();
     els.sidebar.inert = false;
     els.sidebar.classList.add('open');
     els.sheetBackdrop.classList.add('open');
@@ -3611,11 +3614,14 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
 
   if (els.mobileControls) {
     els.mobileControls.addEventListener('click', openSheet);
-    els.mobileControls.addEventListener('pointerup', (e) => {
-      // 某些手机浏览器在页面刚加载时 click 可能被吞掉，补一个触摸兜底
+    els.mobileControls.addEventListener('pointerdown', (e) => {
+      // 触摸时立即打开，避免部分手机浏览器把 click 重定向到刚出现的遮罩层
       if (e.pointerType !== 'mouse') openSheet();
     });
-    els.sheetBackdrop.addEventListener('click', () => closeSheet(true));
+    els.sheetBackdrop.addEventListener('click', () => {
+      if (performance.now() - sheetOpenedAt < 350) return;
+      closeSheet(true);
+    });
     els.sheetClose.addEventListener('click', () => closeSheet(true));
   }
 
