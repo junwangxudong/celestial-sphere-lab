@@ -1268,7 +1268,7 @@ select option {
   .stage-hint { display: none; }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1024px) {
   body {
     overflow: hidden;
     height: 100vh;
@@ -1280,6 +1280,7 @@ select option {
     height: calc(100vh - 66px);
     height: calc(100dvh - 66px - env(safe-area-inset-top, 0px));
     min-height: 0;
+    z-index: auto;
   }
 
   .stage {
@@ -1293,7 +1294,7 @@ select option {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 40;
+    z-index: 50;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -1309,6 +1310,7 @@ select option {
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     transform: translateY(105%);
     visibility: hidden;
@@ -1363,7 +1365,7 @@ select option {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 35;
+    z-index: 45;
     background: rgba(2, 6, 14, 0.58);
     opacity: 0;
     pointer-events: none;
@@ -1380,7 +1382,8 @@ select option {
     align-items: center;
     gap: 7px;
     position: fixed;
-    z-index: 6;
+    z-index: 30;
+    pointer-events: auto;
     top: calc(66px + 12px + env(safe-area-inset-top, 0px));
     right: 12px;
     height: 38px;
@@ -2008,7 +2011,7 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
   }
 
   // ---------------- 手机端底部控制面板 ----------------
-  const mobileMedia = window.matchMedia('(max-width: 920px)');
+  const mobileMedia = window.matchMedia('(max-width: 1024px)');
 
   function isMobileLayout() {
     return mobileMedia.matches;
@@ -3608,6 +3611,10 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
 
   if (els.mobileControls) {
     els.mobileControls.addEventListener('click', openSheet);
+    els.mobileControls.addEventListener('pointerup', (e) => {
+      // 某些手机浏览器在页面刚加载时 click 可能被吞掉，补一个触摸兜底
+      if (e.pointerType !== 'mouse') openSheet();
+    });
     els.sheetBackdrop.addEventListener('click', () => closeSheet(true));
     els.sheetClose.addEventListener('click', () => closeSheet(true));
   }
@@ -3697,8 +3704,18 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
       const secure = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
       if (!secure) return;
 
+      let refreshed = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (refreshed) return;
+        refreshed = true;
+        location.reload();
+      });
+
       navigator.serviceWorker.register('sw.js')
-        .then(function () { return navigator.serviceWorker.ready; })
+        .then(function (reg) {
+          if (reg && reg.update) reg.update().catch(function () {});
+          return navigator.serviceWorker.ready;
+        })
         .then(function () { document.documentElement.classList.add('offline-ready'); })
         .catch(function () {});
     })();

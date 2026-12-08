@@ -1,5 +1,5 @@
 const BASE = new URL('./', self.location).href;
-const CACHE = 'celestial-sphere-v4';
+const CACHE = 'celestial-sphere-v5';
 const ASSETS = [
   BASE,
   new URL('manifest.json', BASE).href,
