@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#040914">
   <meta name="description" content="交互式天球坐标模型：直观理解赤道坐标、地平坐标与黄道坐标。">
   <!-- PWA:BEGIN -->
-  <link rel="manifest" href="manifest.json">
+  
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -3727,5 +3727,71 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
     })();
   </script>
   <!-- PWA-SW:END -->
+  <!-- MOBILE-FIX-BEGIN -->
+  <style>
+    /* 移动端控制按钮修复：固定在右下角，保证可见可点 */
+    @media (max-width: 1024px) {
+      #mobile-controls.mobile-controls {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 6px;
+        position: fixed !important;
+        left: auto !important;
+        top: auto !important;
+        right: 14px !important;
+        bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+        width: auto !important;
+        height: 44px !important;
+        padding: 0 16px !important;
+        z-index: 9999 !important;
+        border: 1px solid rgba(56, 189, 248, 0.55) !important;
+        border-radius: 999px !important;
+        background: rgba(8, 22, 42, 0.94) !important;
+        color: #e6f7ff !important;
+        font-size: 13px !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #mobile-controls.mobile-controls .mc-icon { color: #38bdf8 !important; font-size: 16px !important; }
+      body.sheet-open #mobile-controls.mobile-controls { opacity: 0 !important; pointer-events: none !important; }
+      .sidebar.open { transform: translateY(0) !important; visibility: visible !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      function ready(fn) {
+        if (document.readyState !== 'loading') fn();
+        else document.addEventListener('DOMContentLoaded', fn);
+      }
+      ready(function () {
+        var btn = document.getElementById('mobile-controls');
+        var side = document.getElementById('sidebar');
+        var back = document.getElementById('sheet-backdrop');
+        var close = document.getElementById('sheet-close');
+        if (!btn || !side) return;
+        function openSheet() {
+          side.classList.add('open');
+          if (back) back.classList.add('open');
+          document.body.classList.add('sheet-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+        function closeSheet() {
+          side.classList.remove('open');
+          if (back) back.classList.remove('open');
+          document.body.classList.remove('sheet-open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+        btn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (side.classList.contains('open')) closeSheet(); else openSheet();
+        });
+        if (back) back.addEventListener('click', closeSheet);
+        if (close) close.addEventListener('click', function (e) { e.preventDefault(); closeSheet(); });
+        window.__mobileFixOpen = openSheet;
+        window.__mobileFixClose = closeSheet;
+      });
+    })();
+  </script>
+  <!-- MOBILE-FIX-END -->
 </body>
 </html>
