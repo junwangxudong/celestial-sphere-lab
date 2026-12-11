@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="天球坐标">
   <!-- PWA:END -->
   <title>天球坐标实验室 · Celestial Sphere Lab</title>
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <header class="topbar">
@@ -73,9 +73,13 @@
         <div class="control">
           <div class="control-head">
             <label for="latitude">观测者纬度 φ</label>
-            <output id="out-latitude">40°N</output>
+            <div class="manual-entry">
+              <input id="lat-manual" type="number" inputmode="decimal" min="-90" max="90" step="0.1" value="40" aria-label="手动输入观测者纬度（度）">
+              <span>°</span>
+            </div>
           </div>
-          <input id="latitude" type="range" min="-90" max="90" step="0.5" value="40" aria-label="观测者纬度">
+          <input id="latitude" type="range" min="-90" max="90" step="0.1" value="40" aria-label="观测者纬度">
+          <div class="control-readout"><output id="out-latitude">40°N</output></div>
           <div class="quick-row" id="lat-quick">
             <button type="button" data-lat="0">赤道 0°</button>
             <button type="button" data-lat="23.5">北纬 23.5°</button>
@@ -88,9 +92,13 @@
         <div class="control">
           <div class="control-head">
             <label for="lst">地方恒星时 LST</label>
-            <output id="out-lst">04h 00m</output>
+            <div class="manual-entry">
+              <input id="lst-manual" type="number" inputmode="decimal" min="0" max="24" step="0.0001" value="4" aria-label="手动输入地方恒星时（小时）">
+              <span>h</span>
+            </div>
           </div>
-          <input id="lst" type="range" min="0" max="24" step="0.01" value="4" aria-label="地方恒星时">
+          <input id="lst" type="range" min="0" max="24" step="0.0001" value="4" aria-label="地方恒星时">
+          <div class="control-readout"><output id="out-lst">04h 00m</output></div>
           <div class="quick-row" id="lst-quick">
             <button type="button" data-lst="0">0h</button>
             <button type="button" data-lst="6">6h</button>
@@ -99,7 +107,7 @@
           </div>
         </div>
 
-        <p class="hint-text">天极高度 = |φ|。LST 决定春分点相对本地子午圈的位置，也决定整个星空如何转动。</p>
+        <p class="hint-text">仰极高度 = |φ|。LST 决定春分点相对本地子午圈的位置，也决定整个星空如何转动。</p>
       </section>
 
       <section class="card converter-card">
@@ -159,17 +167,25 @@
         <div class="control">
           <div class="control-head">
             <label for="ra">赤经 α</label>
-            <output id="out-ra-input">06h 45m</output>
+            <div class="manual-entry">
+              <input id="ra-manual" type="number" inputmode="decimal" min="0" max="24" step="0.0001" value="6.7525" aria-label="手动输入赤经（小时）">
+              <span>h</span>
+            </div>
           </div>
-          <input id="ra" type="range" min="0" max="24" step="0.01" value="6.7525" aria-label="赤经">
+          <input id="ra" type="range" min="0" max="24" step="0.0001" value="6.7525" aria-label="赤经">
+          <div class="control-readout"><output id="out-ra-input">06h 45m</output></div>
         </div>
 
         <div class="control">
           <div class="control-head">
             <label for="dec">赤纬 δ</label>
-            <output id="out-dec-input">−16.7°</output>
+            <div class="manual-entry">
+              <input id="dec-manual" type="number" inputmode="decimal" min="-90" max="90" step="0.001" value="-16.716" aria-label="手动输入赤纬（度）">
+              <span>°</span>
+            </div>
           </div>
-          <input id="dec" type="range" min="-90" max="90" step="0.1" value="-16.7" aria-label="赤纬">
+          <input id="dec" type="range" min="-90" max="90" step="0.001" value="-16.716" aria-label="赤纬">
+          <div class="control-readout"><output id="out-dec-input">−16.7°</output></div>
         </div>
 
         <div class="target-note" id="target-note">天狼星 · 全天最亮恒星</div>
@@ -336,7 +352,7 @@
       document.write('<script src="vendor/three.min.js"><\/script>');
     }
   </script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
   <!-- PWA-SW:BEGIN -->
   <script>
     (function () {
