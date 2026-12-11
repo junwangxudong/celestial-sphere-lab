@@ -1,10 +1,10 @@
 const BASE = new URL('./', self.location).href;
 const CDN = 'https://lib.baomitu.com/three.js/0.152.2/three.min.js';
-const CACHE = 'celestial-sphere-v19';
+const CACHE = 'celestial-sphere-v20';
 const ASSETS = [
   BASE,
-  'styles.css?v=15',
-  'app.js?v=15'
+  'styles.css?v=16',
+  'app.js?v=16'
 ].map((path) => new URL(path, BASE).href);
 
 self.addEventListener('install', (event) => {
