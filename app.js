@@ -175,6 +175,7 @@
     userZoom: false,
     guideMode: 'eq',
     coordMode: 'eq',
+    rotationBase: 'equator',
     layers: {
       eqGrid: true,
       ha: false,
@@ -217,6 +218,7 @@
     targetNote: $('target-note'),
     guideMode: $('guide-mode'),
     coordMode: $('coord-mode'),
+    rotationBase: $('rotation-base'),
     convTabs: $('conv-tabs'),
     convSwap: $('conv-swap'),
     convInA: $('conv-in-a'),
@@ -1055,16 +1057,34 @@
   // ---------------- 相机轨道 ----------------
   const orbit = { theta: -0.72, phi: 1.14, radius: 3.55 };
   const targetOrbit = { theta: -0.72, phi: 1.14, radius: 3.55 };
+  const camPole = new THREE.Vector3();
+  const camU = new THREE.Vector3();
+  const camV = new THREE.Vector3();
 
   function updateCamera() {
     const sp = Math.sin(orbit.phi);
     const cp = Math.cos(orbit.phi);
-    camera.position.set(
-      orbit.radius * sp * Math.sin(orbit.theta),
-      orbit.radius * cp,
-      orbit.radius * sp * Math.cos(orbit.theta)
-    );
-    camera.up.set(0, 1, 0);
+
+    if (state.rotationBase === 'equator') {
+      const phi = state.lat * DEG;
+      camPole.set(Math.cos(phi), Math.sin(phi), 0).normalize();
+      camU.set(-Math.sin(phi), Math.cos(phi), 0).normalize();
+      camV.crossVectors(camPole, camU).normalize();
+
+      camera.position.copy(camU).multiplyScalar(sp * Math.sin(orbit.theta))
+        .addScaledVector(camV, sp * Math.cos(orbit.theta))
+        .addScaledVector(camPole, cp)
+        .multiplyScalar(orbit.radius);
+      camera.up.copy(camPole);
+    } else {
+      camera.position.set(
+        orbit.radius * sp * Math.sin(orbit.theta),
+        orbit.radius * cp,
+        orbit.radius * sp * Math.cos(orbit.theta)
+      );
+      camera.up.set(0, 1, 0);
+    }
+
     camera.lookAt(0, 0, 0);
   }
 
@@ -1544,6 +1564,25 @@
     });
   }
 
+  function syncRotationBaseButtons() {
+    if (!els.rotationBase) return;
+    els.rotationBase.querySelectorAll('button[data-base]').forEach((b) => {
+      const active = b.dataset.base === state.rotationBase;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function setRotationBase(base) {
+    if (base !== 'equator' && base !== 'horizon') return;
+    state.rotationBase = base;
+    state.userZoom = false;
+    targetOrbit.theta = -0.72;
+    targetOrbit.phi = 1.14;
+    targetOrbit.radius = isMobileLayout() ? fitRadius() : 3.55;
+    syncRotationBaseButtons();
+  }
+
   function syncCoordModeButtons() {
     if (!els.coordMode) return;
     els.coordMode.querySelectorAll('button[data-mode]').forEach((b) => {
@@ -1604,6 +1643,7 @@
     [els.latitude, els.lst, els.ra, els.dec, els.sunLambda].forEach(updateRangeFill);
     updateQuickActive();
     syncCoordModeButtons();
+    syncRotationBaseButtons();
   }
 
   // ---------------- 教学路线 ----------------
@@ -2107,6 +2147,14 @@
       const btn = e.target.closest('button[data-mode]');
       if (!btn) return;
       applyCoordMode(btn.dataset.mode);
+    });
+  }
+
+  if (els.rotationBase) {
+    els.rotationBase.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-base]');
+      if (!btn) return;
+      setRotationBase(btn.dataset.base);
     });
   }
 
