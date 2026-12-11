@@ -29,6 +29,24 @@
     equinox: { name: '春分点',  ra: 0,         dec: 0,          note: '黄道与天赤道的升交点，RA 的原点' }
   };
 
+  // ---------------- 特殊点 ----------------
+  const SPECIAL_POINTS = {
+    ncp:      { name: '北天极', note: '天球北极，δ = +90°；赤经、时角无定义', eq: { ra: 0, dec: 90 } },
+    scp:      { name: '南天极', note: '天球南极，δ = −90°；赤经、时角无定义', eq: { ra: 0, dec: -90 } },
+    equinox:  { name: '春分点', note: '黄道与天赤道的升交点，α = 0h，δ = 0°', eq: { ra: 0, dec: 0 } },
+    summer:   { name: '夏至点', note: '太阳黄经 90°，δ = +ε', eq: { ra: 6, dec: 23.4392911 } },
+    autumn:   { name: '秋分点', note: '太阳黄经 180°，δ = 0°', eq: { ra: 12, dec: 0 } },
+    winter:   { name: '冬至点', note: '太阳黄经 270°，δ = −ε', eq: { ra: 18, dec: -23.4392911 } },
+    eclNorth: { name: '黄北极', note: '黄道北天极，δ = 90° − ε；黄经无定义', eq: { ra: 18, dec: 66.5607089 } },
+    eclSouth: { name: '黄南极', note: '黄道南天极，δ = −(90° − ε)；黄经无定义', eq: { ra: 6, dec: -66.5607089 } },
+    zenith:   { name: '天顶', note: '观测者正上方，h = +90°', dynamic: true, horiz: { alt: 90, az: 0 } },
+    nadir:    { name: '天底', note: '观测者正下方，h = −90°', dynamic: true, horiz: { alt: -90, az: 0 } },
+    north:    { name: '北点', note: '地平圈正北点，A = 0°，h = 0°', dynamic: true, horiz: { alt: 0, az: 0 } },
+    east:     { name: '东点', note: '地平圈正东点，A = 90°，h = 0°', dynamic: true, horiz: { alt: 0, az: 90 } },
+    south:    { name: '南点', note: '地平圈正南点，A = 180°，h = 0°', dynamic: true, horiz: { alt: 0, az: 180 } },
+    west:     { name: '西点', note: '地平圈正西点，A = 270°，h = 0°', dynamic: true, horiz: { alt: 0, az: 270 } }
+  };
+
   // ---------------- 教学路线 ----------------
   const LESSONS = [
     {
@@ -151,6 +169,7 @@
     targetName: TARGETS.sirius.name,
     targetNote: TARGETS.sirius.note,
     presetId: 'sirius',
+    specialId: null,
     lesson: 0,
     auto: false,
     userZoom: false,
@@ -194,6 +213,7 @@
     decManual: $('dec-manual'),
     outDecInput: $('out-dec-input'),
     targetPreset: $('target-preset'),
+    specialPreset: $('special-preset'),
     targetNote: $('target-note'),
     guideMode: $('guide-mode'),
     coordMode: $('coord-mode'),
@@ -952,6 +972,7 @@
 
   // ---------------- 标签 ----------------
   const labels = [];
+  const specialLabelEls = {};
 
   function createLabel(text, className, position, group, opts = {}) {
     const el = document.createElement('div');
@@ -971,13 +992,33 @@
       hidden: false,
       baseOpacity: opts.opacity == null ? 1 : opts.opacity
     };
+    if (opts.specialId) {
+      el.classList.add('special');
+      el.dataset.special = opts.specialId;
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', `选中特殊点：${text}`);
+      el.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        selectSpecial(opts.specialId);
+      });
+      el.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          selectSpecial(opts.specialId);
+        }
+      });
+      specialLabelEls[opts.specialId] = el;
+    }
     labels.push(label);
     return label;
   }
 
-  const labelNCP = createLabel('北天极', 'eq', eqVec(0, 90, 1.055), eqGroup, { allowBack: true, backOpacity: 0.62 });
-  const labelSCP = createLabel('南天极', 'eq small', eqVec(0, -90, 1.055), eqGroup, { allowBack: true, backOpacity: 0.55 });
-  const labelEquinox = createLabel('春分点', 'eq', eqVec(0, 0, 1.045), eqGroup, { allowBack: true, backOpacity: 0.4 });
+  const labelNCP = createLabel('北天极', 'eq', eqVec(0, 90, 1.055), eqGroup, { allowBack: true, backOpacity: 0.62, specialId: 'ncp' });
+  const labelSCP = createLabel('南天极', 'eq small', eqVec(0, -90, 1.055), eqGroup, { allowBack: true, backOpacity: 0.55, specialId: 'scp' });
+  const labelEquinox = createLabel('春分点', 'eq', eqVec(0, 0, 1.045), eqGroup, { allowBack: true, backOpacity: 0.4, specialId: 'equinox' });
   const labelRA6 = createLabel('6h', 'small', eqVec(6, 0, 1.04), eqGroup, { requires: 'eqGrid' });
   const labelRA12 = createLabel('12h', 'small', eqVec(12, 0, 1.04), eqGroup, { requires: 'eqGrid' });
   const labelRA18 = createLabel('18h', 'small', eqVec(18, 0, 1.04), eqGroup, { requires: 'eqGrid' });
@@ -987,17 +1028,18 @@
   const haLabels = HA_HOURS.map((t) =>
     createLabel(`t ${t}h`, 'ha small', eqVec(state.lst - t, 0, 1.085), eqGroup, { requires: 'ha', dy: 8 })
   );
-  const labelSummer = createLabel('夏至点', 'violet small', seasonMarkers[90].clone().multiplyScalar(1.055), eqGroup, { requires: 'ecliptic' });
-  const labelAutumn = createLabel('秋分点', 'violet small', seasonMarkers[180].clone().multiplyScalar(1.055), eqGroup, { requires: 'ecliptic' });
-  const labelWinter = createLabel('冬至点', 'violet small', seasonMarkers[270].clone().multiplyScalar(1.055), eqGroup, { requires: 'ecliptic' });
-  const labelEclPole = createLabel('黄北极', 'violet small', eqVec(18, 90 - 23.4392911, 1.05), eqGroup, { requires: 'ecliptic' });
+  const labelSummer = createLabel('夏至点', 'violet small', seasonMarkers[90].clone().multiplyScalar(1.055), eqGroup, { requires: 'ecliptic', specialId: 'summer' });
+  const labelAutumn = createLabel('秋分点', 'violet small', seasonMarkers[180].clone().multiplyScalar(1.055), eqGroup, { requires: 'ecliptic', specialId: 'autumn' });
+  const labelWinter = createLabel('冬至点', 'violet small', seasonMarkers[270].clone().multiplyScalar(1.055), eqGroup, { requires: 'ecliptic', specialId: 'winter' });
+  const labelEclPole = createLabel('黄北极', 'violet small', eqVec(18, 90 - 23.4392911, 1.05), eqGroup, { requires: 'ecliptic', specialId: 'eclNorth' });
+  const labelEclPoleS = createLabel('黄南极', 'violet small', eqVec(6, -(90 - 23.4392911), 1.05), eqGroup, { requires: 'ecliptic', specialId: 'eclSouth' });
 
-  const labelNorth = createLabel('北 N', 'cardinal', new THREE.Vector3(1.13, 0.02, 0), null, { requires: 'horizon' });
-  const labelEast = createLabel('东 E', 'cardinal', new THREE.Vector3(0, 0.02, 1.13), null, { requires: 'horizon' });
-  const labelSouth = createLabel('南 S', 'cardinal', new THREE.Vector3(-1.13, 0.02, 0), null, { requires: 'horizon' });
-  const labelWest = createLabel('西 W', 'cardinal', new THREE.Vector3(0, 0.02, -1.13), null, { requires: 'horizon' });
-  const labelZenith = createLabel('天顶', 'zenith small', new THREE.Vector3(0, 1.07, 0), null, { requires: 'horizon' });
-  const labelNadir = createLabel('天底', 'small', new THREE.Vector3(0, -1.07, 0), null, { requires: 'horizon', opacity: 0.55 });
+  const labelNorth = createLabel('北 N', 'cardinal', new THREE.Vector3(1.13, 0.02, 0), null, { requires: 'horizon', specialId: 'north' });
+  const labelEast = createLabel('东 E', 'cardinal', new THREE.Vector3(0, 0.02, 1.13), null, { requires: 'horizon', specialId: 'east' });
+  const labelSouth = createLabel('南 S', 'cardinal', new THREE.Vector3(-1.13, 0.02, 0), null, { requires: 'horizon', specialId: 'south' });
+  const labelWest = createLabel('西 W', 'cardinal', new THREE.Vector3(0, 0.02, -1.13), null, { requires: 'horizon', specialId: 'west' });
+  const labelZenith = createLabel('天顶', 'zenith small', new THREE.Vector3(0, 1.07, 0), null, { requires: 'horizon', specialId: 'zenith' });
+  const labelNadir = createLabel('天底', 'small', new THREE.Vector3(0, -1.07, 0), null, { requires: 'horizon', opacity: 0.55, specialId: 'nadir' });
   const labelMeridian = createLabel('子午圈', 'small', new THREE.Vector3(0.58, 0.8, 0), null, { requires: 'meridian' });
 
   const labelTarget = createLabel(state.targetName, 'target', eqVec(state.ra, state.dec, 1.05), eqGroup, { dy: -17 });
@@ -1170,15 +1212,17 @@
     const h = eqToHorizontal(raRad, decRad, phi, lstRad);
     const ecl = eqToEcliptic(raRad, decRad);
 
-    els.hudRa.textContent = fmtHMS(state.ra);
+    const atPole = Math.abs(Math.abs(state.dec) - 90) < 1e-6;
+    const atZenith = Math.abs(Math.abs(h.alt) - Math.PI / 2) < 1e-6;
+    els.hudRa.textContent = atPole ? '—' : fmtHMS(state.ra);
     els.hudDec.textContent = fmtDMS(state.dec);
     els.hudAlt.textContent = `${(h.alt * RAD).toFixed(1)}°`;
-    els.hudAz.textContent = `${(h.az * RAD).toFixed(1)}°`;
-    els.hudCompass.textContent = compass(h.az * RAD);
-    els.hudLambda.textContent = `${ecl.lambdaDeg.toFixed(1)}°`;
+    els.hudAz.textContent = atZenith ? '—' : `${(h.az * RAD).toFixed(1)}°`;
+    els.hudCompass.textContent = atZenith ? '—' : compass(h.az * RAD);
+    els.hudLambda.textContent = atPole ? '—' : `${ecl.lambdaDeg.toFixed(1)}°`;
     els.hudBeta.textContent = fmtDeg(ecl.betaDeg, 1);
     const tHours = ((h.H * 12 / Math.PI) % 24 + 24) % 24;
-    els.hudHourangle.textContent = fmtHM(tHours);
+    els.hudHourangle.textContent = atPole ? '—' : fmtHM(tHours);
     els.hudDec2.textContent = fmtDMS(state.dec);
 
     const above = h.alt > 0;
@@ -1337,6 +1381,7 @@
     const v = getConverterValues();
     if (!v) return;
 
+    clearSpecialSelection();
     state.ra = v.raH;
     state.dec = Math.abs(v.decDeg) < 1e-9 ? 0 : clamp(v.decDeg, -90, 90);
     state.presetId = 'custom';
@@ -1357,6 +1402,21 @@
 
   // ---------------- 主体更新 ----------------
   function recompute(opts = {}) {
+    if (state.specialId) {
+      const special = SPECIAL_POINTS[state.specialId];
+      if (special && special.dynamic) {
+        const coords = specialCoordinates(special);
+        if (coords) {
+          state.ra = coords.ra;
+          state.dec = clamp(coords.dec, -90, 90);
+          els.ra.value = state.ra;
+          els.dec.value = state.dec;
+          updateRangeFill(els.ra);
+          updateRangeFill(els.dec);
+        }
+      }
+    }
+
     const phi = state.lat * DEG;
     const raRad = state.ra * HOUR;
     const decRad = state.dec * DEG;
@@ -1529,7 +1589,8 @@
     els.layerStars.checked = state.layers.stars;
     els.layerLabels.checked = state.layers.labels;
 
-    els.targetPreset.value = state.presetId;
+    els.targetPreset.value = state.presetId === 'special' ? 'custom' : state.presetId;
+    if (els.specialPreset) els.specialPreset.value = state.specialId || '';
     els.targetNote.textContent = `${state.targetName} · ${state.targetNote}`;
 
     if (els.guideMode) {
@@ -1571,6 +1632,7 @@
 
   function applyLesson(index) {
     state.lesson = clamp(index, 0, LESSONS.length - 1);
+    clearSpecialSelection();
     const setup = LESSONS[state.lesson].setup;
 
     state.auto = false;
@@ -1611,7 +1673,66 @@
   }
 
   // ---------------- 目标选择 ----------------
+  function specialCoordinates(sp) {
+    if (!sp) return null;
+    if (!sp.dynamic) return sp.eq;
+    const eq = horizontalToEq(
+      sp.horiz.alt * DEG,
+      sp.horiz.az * DEG,
+      state.lat * DEG,
+      state.lst * HOUR
+    );
+    return {
+      ra: ((eq.ra / HOUR) % 24 + 24) % 24,
+      dec: eq.dec * RAD
+    };
+  }
+
+  function clearSpecialSelection() {
+    state.specialId = null;
+    if (els.specialPreset) els.specialPreset.value = '';
+    Object.values(specialLabelEls).forEach((el) => el.classList.remove('selected'));
+  }
+
+  function selectSpecial(id) {
+    const sp = SPECIAL_POINTS[id];
+    if (!sp) return;
+
+    state.specialId = id;
+    state.presetId = 'special';
+    state.targetName = sp.name;
+    state.targetNote = sp.note;
+
+    const coords = specialCoordinates(sp);
+    if (coords) {
+      state.ra = coords.ra;
+      state.dec = clamp(coords.dec, -90, 90);
+    }
+
+    if (sp.dynamic) {
+      state.layers.horizon = true;
+      if (els.layerHorizon) els.layerHorizon.checked = true;
+    } else if (['summer', 'autumn', 'winter', 'eclNorth', 'eclSouth'].includes(id)) {
+      state.layers.ecliptic = true;
+      if (els.layerEcliptic) els.layerEcliptic.checked = true;
+    }
+
+    if (els.targetPreset) els.targetPreset.value = 'custom';
+    if (els.specialPreset) els.specialPreset.value = id;
+    els.targetNote.textContent = `${state.targetName} · ${state.targetNote}`;
+    els.ra.value = state.ra;
+    els.dec.value = state.dec;
+    updateRangeFill(els.ra);
+    updateRangeFill(els.dec);
+
+    Object.values(specialLabelEls).forEach((el) => el.classList.remove('selected'));
+    if (specialLabelEls[id]) specialLabelEls[id].classList.add('selected');
+
+    recompute({ forceHud: true });
+  }
+
   function setTarget(id) {
+    clearSpecialSelection();
     if (id === 'custom') {
       state.presetId = 'custom';
       state.targetName = '自定义目标';
@@ -1664,6 +1785,7 @@
 
     state.ra = ra;
     state.dec = dec;
+    clearSpecialSelection();
     state.presetId = 'custom';
     state.targetName = '自定义目标';
     state.targetNote = '点击天球或拖动滑块改变位置';
@@ -1813,6 +1935,7 @@
 
   els.ra.addEventListener('input', () => {
     state.ra = parseFloat(els.ra.value);
+    clearSpecialSelection();
     state.presetId = 'custom';
     state.targetName = '自定义目标';
     state.targetNote = '点击天球或拖动滑块改变位置';
@@ -1824,6 +1947,7 @@
 
   els.dec.addEventListener('input', () => {
     state.dec = parseFloat(els.dec.value);
+    clearSpecialSelection();
     state.presetId = 'custom';
     state.targetName = '自定义目标';
     state.targetNote = '点击天球或拖动滑块改变位置';
@@ -1834,6 +1958,7 @@
   });
 
   function markManualTarget() {
+    clearSpecialSelection();
     state.presetId = 'custom';
     state.targetName = '自定义目标';
     state.targetNote = '通过手动输入坐标设置';
@@ -1911,6 +2036,12 @@
   els.targetPreset.addEventListener('change', () => {
     setTarget(els.targetPreset.value);
   });
+
+  if (els.specialPreset) {
+    els.specialPreset.addEventListener('change', () => {
+      if (els.specialPreset.value) selectSpecial(els.specialPreset.value);
+    });
+  }
 
   document.getElementById('lat-quick').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-lat]');
