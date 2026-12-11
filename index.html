@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="天球坐标">
   <!-- PWA:END -->
   <title>天球坐标实验室 · Celestial Sphere Lab</title>
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <header class="topbar">
@@ -164,6 +164,28 @@
           <option value="custom">自定义目标</option>
         </select>
 
+        <select id="special-preset" class="special-preset" aria-label="选择天球特殊点">
+          <option value="">特殊点…</option>
+          <optgroup label="天球点">
+            <option value="ncp">北天极</option>
+            <option value="scp">南天极</option>
+            <option value="equinox">春分点</option>
+            <option value="summer">夏至点</option>
+            <option value="autumn">秋分点</option>
+            <option value="winter">冬至点</option>
+            <option value="eclNorth">黄北极</option>
+            <option value="eclSouth">黄南极</option>
+          </optgroup>
+          <optgroup label="地平点">
+            <option value="zenith">天顶</option>
+            <option value="nadir">天底</option>
+            <option value="north">北点</option>
+            <option value="east">东点</option>
+            <option value="south">南点</option>
+            <option value="west">西点</option>
+          </optgroup>
+        </select>
+
         <div class="control">
           <div class="control-head">
             <label for="ra">赤经 α</label>
@@ -189,7 +211,7 @@
         </div>
 
         <div class="target-note" id="target-note">天狼星 · 全天最亮恒星</div>
-        <p class="hint-text">也可以直接点击天球上的任意位置，放置目标并读取它的坐标。</p>
+        <p class="hint-text">点击天球上的特殊点标签，或从上方选择特殊点，查看它的坐标；也可以点击天球任意位置放置目标。</p>
       </section>
 
       <section class="card">
@@ -293,7 +315,7 @@
     <section class="stage" id="stage" aria-label="三维天球视图">
       <canvas id="scene" aria-label="可拖拽旋转的三维天球模型"></canvas>
       <div class="stage-vignette" aria-hidden="true"></div>
-      <div id="labels" class="labels" aria-hidden="true"></div>
+      <div id="labels" class="labels" aria-label="天球标签"></div>
 
       <div class="stage-top">
         <div class="scene-badge"><span class="pulse"></span> 实时天球模型</div>
@@ -352,7 +374,7 @@
       document.write('<script src="vendor/three.min.js"><\/script>');
     }
   </script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
   <!-- PWA-SW:BEGIN -->
   <script>
     (function () {
