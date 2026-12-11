@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="天球坐标">
   <!-- PWA:END -->
   <title>天球坐标实验室 · Celestial Sphere Lab</title>
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <header class="topbar">
@@ -104,6 +104,17 @@
             <button type="button" data-lst="6">6h</button>
             <button type="button" data-lst="12">12h</button>
             <button type="button" data-lst="18">18h</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label>旋转基面</label>
+            <span class="card-note">VIEW</span>
+          </div>
+          <div class="base-mode" id="rotation-base" role="group" aria-label="选择旋转基面">
+            <button type="button" class="active" data-base="equator">天赤道</button>
+            <button type="button" data-base="horizon">地平圈</button>
           </div>
         </div>
 
@@ -374,7 +385,7 @@
       document.write('<script src="vendor/three.min.js"><\/script>');
     }
   </script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
   <!-- PWA-SW:BEGIN -->
   <script>
     (function () {
