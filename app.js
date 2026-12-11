@@ -182,12 +182,16 @@
     errorBox: $('error-box'),
     errorText: $('error-text'),
     latitude: $('latitude'),
+    latManual: $('lat-manual'),
     outLatitude: $('out-latitude'),
     lst: $('lst'),
+    lstManual: $('lst-manual'),
     outLst: $('out-lst'),
     ra: $('ra'),
+    raManual: $('ra-manual'),
     outRaInput: $('out-ra-input'),
     dec: $('dec'),
+    decManual: $('dec-manual'),
     outDecInput: $('out-dec-input'),
     targetPreset: $('target-preset'),
     targetNote: $('target-note'),
@@ -1143,6 +1147,17 @@
   // ---------------- HUD 更新 ----------------
   let lastHudAt = 0;
 
+  function syncManualInputs() {
+    const setValue = (input, value, digits) => {
+      if (!input || document.activeElement === input) return;
+      input.value = String(Number(value.toFixed(digits)));
+    };
+    setValue(els.latManual, state.lat, 1);
+    setValue(els.lstManual, state.lst, 4);
+    setValue(els.raManual, state.ra, 4);
+    setValue(els.decManual, state.dec, 3);
+  }
+
   function updateHud(force) {
     const now = performance.now();
     if (!force && now - lastHudAt < 110) return;
@@ -1176,6 +1191,7 @@
     els.outLst.textContent = fmtHM(state.lst);
     els.outRaInput.textContent = fmtHM(state.ra);
     els.outDecInput.textContent = fmtDeg(state.dec, 1);
+    syncManualInputs();
     if (els.outSun) {
       const s = seasonName(state.sunLon);
       els.outSun.textContent = `${Math.round(state.sunLon)}°${s ? ' · ' + s : ''}`;
@@ -1816,6 +1832,75 @@
     updateRangeFill(els.dec);
     recompute({ forceHud: true });
   });
+
+  function markManualTarget() {
+    state.presetId = 'custom';
+    state.targetName = '自定义目标';
+    state.targetNote = '通过手动输入坐标设置';
+    els.targetPreset.value = 'custom';
+    els.targetNote.textContent = `${state.targetName} · ${state.targetNote}`;
+  }
+
+  function normalizeManual(input, value, digits) {
+    if (!input) return;
+    input.value = String(Number(value.toFixed(digits)));
+  }
+
+  if (els.raManual) {
+    els.raManual.addEventListener('input', () => {
+      const value = parseFloat(els.raManual.value.replace(',', '.'));
+      if (!Number.isFinite(value)) return;
+      state.ra = ((value % 24) + 24) % 24;
+      markManualTarget();
+      els.ra.value = state.ra;
+      updateRangeFill(els.ra);
+      recompute({ forceHud: true });
+    });
+    els.raManual.addEventListener('change', () => normalizeManual(els.raManual, state.ra, 4));
+    els.raManual.addEventListener('blur', () => normalizeManual(els.raManual, state.ra, 4));
+  }
+
+  if (els.decManual) {
+    els.decManual.addEventListener('input', () => {
+      const value = parseFloat(els.decManual.value.replace(',', '.'));
+      if (!Number.isFinite(value)) return;
+      state.dec = clamp(value, -90, 90);
+      markManualTarget();
+      els.dec.value = state.dec;
+      updateRangeFill(els.dec);
+      recompute({ forceHud: true });
+    });
+    els.decManual.addEventListener('change', () => normalizeManual(els.decManual, state.dec, 3));
+    els.decManual.addEventListener('blur', () => normalizeManual(els.decManual, state.dec, 3));
+  }
+
+  if (els.latManual) {
+    els.latManual.addEventListener('input', () => {
+      const value = parseFloat(els.latManual.value.replace(',', '.'));
+      if (!Number.isFinite(value)) return;
+      state.lat = clamp(value, -90, 90);
+      els.latitude.value = state.lat;
+      updateRangeFill(els.latitude);
+      updateQuickActive();
+      recompute({ forceHud: true });
+    });
+    els.latManual.addEventListener('change', () => normalizeManual(els.latManual, state.lat, 1));
+    els.latManual.addEventListener('blur', () => normalizeManual(els.latManual, state.lat, 1));
+  }
+
+  if (els.lstManual) {
+    els.lstManual.addEventListener('input', () => {
+      const value = parseFloat(els.lstManual.value.replace(',', '.'));
+      if (!Number.isFinite(value)) return;
+      state.lst = ((value % 24) + 24) % 24;
+      els.lst.value = state.lst;
+      updateRangeFill(els.lst);
+      updateQuickActive();
+      recompute({ forceHud: true });
+    });
+    els.lstManual.addEventListener('change', () => normalizeManual(els.lstManual, state.lst, 4));
+    els.lstManual.addEventListener('blur', () => normalizeManual(els.lstManual, state.lst, 4));
+  }
 
   els.sunLambda.addEventListener('input', () => {
     state.sunLon = parseFloat(els.sunLambda.value);
