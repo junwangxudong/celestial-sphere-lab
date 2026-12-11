@@ -1,12 +1,11 @@
 const BASE = new URL('./', self.location).href;
-const CACHE = 'celestial-sphere-v6';
+const CDN = 'https://lib.baomitu.com/three.js/0.152.2/three.min.js';
+const CACHE = 'celestial-sphere-v17';
 const ASSETS = [
   BASE,
-  new URL('manifest.json', BASE).href,
-  new URL('icon-192.png', BASE).href,
-  new URL('icon-512.png', BASE).href,
-  new URL('apple-touch-icon.png', BASE).href
-];
+  'styles.css?v=13',
+  'app.js?v=13'
+].map((path) => new URL(path, BASE).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,7 +28,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin && url.href !== CDN) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -47,15 +47,16 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((response) => {
-        if (response && response.ok && response.type === 'basic') {
+        if (response && response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
         }
         return response;
-      }).catch(() => caches.match(BASE));
+      });
     })
   );
 });
+
