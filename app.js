@@ -1901,7 +1901,8 @@
       dragMoved = true;
     }
 
-    targetOrbit.theta -= dx * 0.0062;
+    const dragSign = state.rotationBase === 'equator' ? 1 : -1;
+    targetOrbit.theta += dragSign * dx * 0.0062;
     targetOrbit.phi = clamp(targetOrbit.phi - dy * 0.0062, 0.14, Math.PI - 0.14);
   }
 
@@ -2225,8 +2226,9 @@
   window.addEventListener('keydown', (e) => {
     if (e.target && /input|select|textarea|button/i.test(e.target.tagName)) return;
     const step = 0.08;
-    if (e.key === 'ArrowLeft') targetOrbit.theta += step;
-    else if (e.key === 'ArrowRight') targetOrbit.theta -= step;
+    const hSign = state.rotationBase === 'equator' ? -1 : 1;
+    if (e.key === 'ArrowLeft') targetOrbit.theta += hSign * step;
+    else if (e.key === 'ArrowRight') targetOrbit.theta -= hSign * step;
     else if (e.key === 'ArrowUp') targetOrbit.phi = clamp(targetOrbit.phi - step, 0.14, Math.PI - 0.14);
     else if (e.key === 'ArrowDown') targetOrbit.phi = clamp(targetOrbit.phi + step, 0.14, Math.PI - 0.14);
   });
