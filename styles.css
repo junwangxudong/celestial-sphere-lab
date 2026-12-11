@@ -610,6 +610,10 @@ select option {
   color: var(--text);
 }
 
+.special-preset {
+  margin-top: 8px;
+}
+
 .target-note {
   margin-top: 11px;
   padding: 8px 10px;
@@ -931,8 +935,27 @@ select option {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
-  transition: opacity 0.18s ease;
+  transition: opacity 0.18s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   will-change: transform, opacity;
+}
+
+.label.special {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.label.special:hover,
+.label.special:focus-visible {
+  border-color: rgba(94, 234, 212, 0.62);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.12);
+  outline: none;
+}
+
+.label.special.selected {
+  border-color: rgba(94, 234, 212, 0.9);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.2), 0 0 18px rgba(45, 212, 191, 0.18);
 }
 
 .label.eq {
