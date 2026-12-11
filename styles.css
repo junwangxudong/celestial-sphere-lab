@@ -670,6 +670,36 @@ select option {
   box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
 }
 
+.base-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(125, 181, 255, 0.14);
+  border-radius: 9px;
+  background: rgba(3, 9, 18, 0.55);
+}
+
+.base-mode button {
+  min-height: 27px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.base-mode button:hover { color: #e8f1ff; }
+
+.base-mode button.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(45, 212, 191, 0.2));
+  color: #dff5ff;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+}
+
 .layers {
   display: grid;
   grid-template-columns: 1fr 1fr;
